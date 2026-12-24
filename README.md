@@ -1,58 +1,129 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Hospital Management System (HMS)
 
-## About Laravel
+This project is a Laravel application for managing hospital users and roles. It uses MySQL for the database, Vite for frontend assets, and Laravel's Blade templates.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prerequisites
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Install the following before setup:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3 or newer
+- Composer
+- Node.js and npm
+- MySQL or MariaDB
+- PHP PDO MySQL extension
 
-## Learning Laravel
+Verify the tools are available:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+php --version
+composer --version
+node --version
+npm --version
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Setup
 
-## Contributing
+Open PowerShell in the project directory:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+cd D:\SLT_Project\hms
+```
 
-## Code of Conduct
+1. Install the PHP dependencies:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```powershell
+   composer install
+   ```
 
-## Security Vulnerabilities
+2. Create the local environment file:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-## License
+   Skip this command if `.env` already exists.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. Generate the Laravel application key:
+
+   ```powershell
+   php artisan key:generate
+   ```
+
+4. Create the MySQL database. Using a MySQL client or MySQL Workbench, run:
+
+   ```powershell
+   mysql -u root -p -e "CREATE DATABASE hmsDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
+
+   Then update these values in `.env` to match your MySQL server:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=hmsDB
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+5. Run the migrations and seed the default roles and administrator account:
+
+   ```powershell
+   php artisan migrate --seed
+   ```
+
+6. Install and build the frontend dependencies:
+
+   ```powershell
+   npm install
+   npm run build
+   ```
+
+For a quick setup that performs dependency installation, environment setup, migrations, and asset build, you can run:
+
+```powershell
+composer run setup
+```
+
+Then run the seeder separately:
+
+```powershell
+php artisan db:seed
+```
+
+## Running the application
+
+Start the Laravel and Vite development servers with:
+
+```powershell
+composer run dev
+```
+
+Then open the application at `http://localhost:8000`.
+
+To run the servers in separate terminals instead:
+
+```powershell
+# Terminal 1
+php artisan serve
+```
+
+```powershell
+# Terminal 2
+npm run dev
+```
+
+The default administrator account created by `DatabaseSeeder` is:
+
+- Username: `admin`
+- Password: `admin123`
+- Email: `admin@gmail.com`
+
+## Running tests
+
+Run the test suite with:
+
+```powershell
+composer test
+```
