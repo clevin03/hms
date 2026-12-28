@@ -3,82 +3,67 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <title>{{ config('app.name', 'HMS') }}</title>
-
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
-
-    <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-<body>
-    <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'HMS') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+<body class="bg-light">
+<div class="d-md-flex">
+    @auth
+        @php
+            // [label, route name, roles allowed]
+            $links = [
+                ['Dashboard', 'home', null],
+                ['Users', 'users.index', ['Admin']],
+                ['Departments', 'departments.index', ['Admin']],
+                ['Doctors', 'doctors.index', ['Admin']],
+                ['Patients', 'patients.index', ['Admin', 'Receptionist']],
+                ['Appointments', 'appointments.index', ['Admin', 'Receptionist']],
+                ['Billing', 'bills.index', ['Admin', 'Accountant']],
+            ];
+            $role = auth()->user()->role?->name;
+        @endphp
 
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
-                    <ul class="navbar-nav me-auto">
-                        @auth
-                            @if (auth()->user()->role?->name === 'Admin')
-                                <li class="nav-item"><a class="nav-link" href="{{ route('users.index') }}">Users</a></li>
-                            @endif
-                        @endauth
-                    </ul>
-
-                    <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Authentication Links -->
-                        @guest
-                            @if (Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                </li>
-                            @endif
-
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
-                </div>
-            </div>
+        <nav class="d-md-none navbar bg-dark px-3 d-print-none" data-bs-theme="dark">
+            <span class="navbar-brand">HMS</span>
+            <button class="navbar-toggler" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
         </nav>
 
-        <main class="py-4">
-            @yield('content')
-        </main>
-    </div>
+        <div class="offcanvas-md offcanvas-start flex-shrink-0 d-print-none" id="sidebar"
+             style="--bs-offcanvas-width: 240px">
+            <div class="offcanvas-body p-0">
+                <div class="bg-dark p-3 min-vh-100 w-100 d-flex flex-column"
+                     data-bs-theme="dark" style="min-width: 240px">
+                    <h5 class="text-white mb-4">HMS</h5>
+
+                    <ul class="nav nav-pills flex-column mb-auto">
+                        @foreach ($links as [$label, $route, $roles])
+                            @if (Route::has($route) && (!$roles || in_array($role, $roles)))
+                                <li class="nav-item">
+                                    <a href="{{ route($route) }}"
+                                       class="nav-link {{ request()->routeIs(Str::before($route, '.').'*') ? 'active' : 'text-white' }}">
+                                        {{ $label }}
+                                    </a>
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+
+                    <div class="text-white-50 small mb-2">{{ auth()->user()->name }} ({{ $role }})</div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn btn-outline-light btn-sm w-100">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endauth
+
+    <main class="flex-grow-1 py-4" style="min-width: 0">
+        @yield('content')
+    </main>
+</div>
 </body>
 </html>
