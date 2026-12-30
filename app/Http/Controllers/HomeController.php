@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\{Appointment, Patient};
 
 class HomeController extends Controller
 {
@@ -21,8 +22,21 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('home');
+        $user = $request->user();
+        $isDoctor = $user->role->name === 'Doctor';
+
+        $query = Appointment::with(['patient', 'doctor.user'])
+            ->whereDate('scheduled_at', today())
+            ->when($isDoctor, fn ($q) => $q->where('doctor_id', $user->doctor?->id ?? 0));
+
+        return view('home', [
+            'isDoctor' => $isDoctor,
+            'appointments' => (clone $query)->orderBy('scheduled_at')->get(),
+            'waiting' => (clone $query)->where('status', 'Booked')->count(),
+            'completed' => (clone $query)->where('status', 'Completed')->count(),
+            'patients' => Patient::count(),
+        ]);
     }
 }
