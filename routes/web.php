@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AppointmentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,4 +22,9 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
 
 Route::middleware(['auth', 'role:Admin,Receptionist'])->group(function(){
     Route::resource('patients', App\Http\Controllers\PatientController::class)->except(['show', 'destroy']);
+    Route::resource('appointments', AppointmentController::class)->only(['create', 'store', 'edit', 'update']);
+});
+Route::middleware(['auth', 'role:Admin,Receptionist,Doctor'])->group(function () {
+    Route::get('appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::patch('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
 });
