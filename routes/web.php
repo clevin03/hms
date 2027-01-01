@@ -24,7 +24,14 @@ Route::middleware(['auth', 'role:Admin,Receptionist'])->group(function(){
     Route::resource('patients', App\Http\Controllers\PatientController::class)->except(['show', 'destroy']);
     Route::resource('appointments', AppointmentController::class)->only(['create', 'store', 'edit', 'update']);
 });
+
 Route::middleware(['auth', 'role:Admin,Receptionist,Doctor'])->group(function () {
     Route::get('appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::patch('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
 });
+
+Route::get('patients/{patient}', [App\Http\Controllers\PatientController::class, 'show'])
+    ->middleware(['auth', 'role:Admin,Doctor'])->whereNumber('patient')->name('patients.show');
+
+Route::post('patients/{patient}/records', [App\Http\Controllers\MedicalRecordController::class, 'store'])
+    ->middleware(['auth', 'role:Doctor'])->name('records.store');

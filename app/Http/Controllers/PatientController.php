@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Medicine;
 use Illuminate\Http\Request;
 use App\Models\Patient;
 
@@ -48,5 +49,11 @@ class PatientController extends Controller
             'phone' => 'required|max:15',
             'address' => 'nullable|max:255',
         ]);
+    }
+
+    public function show(Patient $patient)
+    {
+        $patient->load(['medicalRecords' => fn($q) => $q->latest(), 'medicalRecords.doctor.user', 'medicalRecords.prescriptions.medicine']);
+        return view('patients.show', ['patient'=> $patient, 'medicines' =>Medicine::orderBy('name')->get()]);
     }
 }

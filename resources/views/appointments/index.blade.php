@@ -11,7 +11,13 @@
         @forelse ($appointments as $a)
             <tr>
                 <td>{{ $a->scheduled_at->format('d M Y, h:i A') }}</td>
-                <td>{{ $a->patient->name }}</td>
+                <td>
+                    @if (in_array(auth()->user()->role->name, ['Admin', 'Doctor']))
+                        <a href="{{ route('patients.show', $a->patient) }}">{{ $a->patient->name }}</a>
+                    @else
+                        {{ $a->patient->name }}
+                    @endif
+                </td>
                 <td>{{ $a->doctor->user->name }}</td>
                 <td>{{ $a->status }}</td>
                 <td class="d-flex gap-2">

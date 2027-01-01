@@ -18,7 +18,7 @@
                 ['Departments', 'departments.index', ['Admin']],
                 ['Doctors', 'doctors.index', ['Admin']],
                 ['Patients', 'patients.index', ['Admin', 'Receptionist']],
-                ['Appointments', 'appointments.index', ['Admin', 'Receptionist']],
+                ['Appointments', 'appointments.index', ['Admin', 'Receptionist', 'Doctor']],
                 ['Billing', 'bills.index', ['Admin', 'Accountant']],
             ];
             $role = auth()->user()->role?->name;

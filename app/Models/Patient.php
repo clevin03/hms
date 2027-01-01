@@ -10,4 +10,6 @@ class Patient extends Model
     //
     protected $fillable = ['name', 'dob', 'gender', 'phone', 'address'];
     protected $casts = ['dob' =>'date'];
+
+    public function medicalRecords() { return $this->hasMany(MedicalRecord::class); }
 }
