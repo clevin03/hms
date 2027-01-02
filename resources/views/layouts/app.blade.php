@@ -17,7 +17,7 @@
                 ['Users', 'users.index', ['Admin']],
                 ['Departments', 'departments.index', ['Admin']],
                 ['Doctors', 'doctors.index', ['Admin']],
-                ['Patients', 'patients.index', ['Admin', 'Receptionist']],
+                ['Patients', 'patients.index', ['Admin', 'Receptionist', 'Doctor']],
                 ['Appointments', 'appointments.index', ['Admin', 'Receptionist', 'Doctor']],
                 ['Billing', 'bills.index', ['Admin', 'Accountant']],
             ];

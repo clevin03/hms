@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\PatientController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -23,13 +24,14 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:Admin,Receptionist'])->group(function(){
-    Route::resource('patients', App\Http\Controllers\PatientController::class)->except(['show', 'destroy']);
+    Route::resource('patients', PatientController::class)->only(['create', 'store', 'edit', 'update']);
     Route::resource('appointments', AppointmentController::class)->only(['create', 'store', 'edit', 'update']);
 });
 
 Route::middleware(['auth', 'role:Admin,Receptionist,Doctor'])->group(function () {
     Route::get('appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::patch('appointments/{appointment}/status', [AppointmentController::class, 'status'])->name('appointments.status');
+    Route::get('patients', [PatientController::class, 'index'])->name('patients.index');
 });
 
 Route::get('patients/{patient}', [App\Http\Controllers\PatientController::class, 'show'])
@@ -37,3 +39,6 @@ Route::get('patients/{patient}', [App\Http\Controllers\PatientController::class,
 
 Route::post('patients/{patient}/records', [App\Http\Controllers\MedicalRecordController::class, 'store'])
     ->middleware(['auth', 'role:Doctor'])->name('records.store');
+
+Route::get('patient-search', [App\Http\Controllers\PatientController::class, 'search'])
+    ->middleware(['auth', 'role:Admin,Receptionist,Accountant'])->name('patients.search');

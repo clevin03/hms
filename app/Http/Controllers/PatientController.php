@@ -20,7 +20,7 @@ class PatientController extends Controller
 
     public function create()
     {
-        return view('patients.form', ['patients' => new Patient]);
+        return view('patients.form', ['patient' => new Patient]);
     }
 
     public function edit(Patient $patient)
@@ -55,5 +55,16 @@ class PatientController extends Controller
     {
         $patient->load(['medicalRecords' => fn($q) => $q->latest(), 'medicalRecords.doctor.user', 'medicalRecords.prescriptions.medicine']);
         return view('patients.show', ['patient'=> $patient, 'medicines' =>Medicine::orderBy('name')->get()]);
+    }
+
+    public function search(Request $request)
+    {
+        $term = trim((string) $request->query('q'));
+        if(strlen($term)<2) return response()->json([]);
+
+        return response()->json(
+            Patient::where(fn($q)=> $q->where('name', 'like', "%{$term}%"))
+                ->orderBy('name')->limit(10)->get(['id', 'name', 'phone'])
+        );
     }
 }

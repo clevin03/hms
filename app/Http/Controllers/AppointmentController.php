@@ -30,7 +30,7 @@ class AppointmentController extends Controller
     {
         return view('appointments.form', [
             'appointment' => $appointment,
-            'patients' => Patient::orderBy('name')->get(),
+            //'patients' => Patient::orderBy('name')->get(),
             'departments' => Department::orderBy('name')->get(),
             'doctors' => Doctor::with('user')->get(),
         ]);
