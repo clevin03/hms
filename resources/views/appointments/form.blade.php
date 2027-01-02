@@ -6,12 +6,7 @@
         @csrf
         @if ($appointment->exists) @method('PUT') @endif
 
-        <label class="form-label">Patient</label>
-        <select name="patient_id" class="form-select mb-3">
-            @foreach ($patients as $p)
-                <option value="{{ $p->id }}" @selected(old('patient_id', $appointment->patient_id) == $p->id)>{{ $p->name }} ({{ $p->phone }})</option>
-            @endforeach
-        </select>
+        @include('partials.patient-search', ['selectedId' => $appointment->patient_id])
 
         <label class="form-label">Department</label>
         <select id="department" class="form-select mb-3">
