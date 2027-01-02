@@ -31,8 +31,8 @@
             <strong>{{ $r->created_at->format('d M Y') }}, {{ $r->doctor->user->name }}</strong>
             <div>Diagnosis: {{ $r->diagnosis }}</div>
             <div>Treatment: {{ $r->treatment }}</div>
-            @foreach ($r->prescriptions as $rx)
-                <div class="small">{{ $rx->medicine->name }} × {{ $rx->quantity }}, {{ $rx->dosage }}</div>
+            @foreach ($r->prescriptions as $prescription)
+                <div class="small">{{ $prescription->medicine->name }} × {{ $prescription->quantity }}, {{ $prescription->dosage }}</div>
             @endforeach
         </div>
     @empty

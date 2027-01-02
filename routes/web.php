@@ -18,6 +18,8 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::resource('users', App\Http\Controllers\UserController::class)->except(['show', 'destroy']);
     Route::resource('departments', App\Http\Controllers\DepartmentController::class)->only(['index', 'store', 'update']);
     Route::resource('doctors', App\Http\Controllers\DoctorController::class)->except(['show', 'destroy']);
+    Route::get('doctors/{doctor}/schedule', [App\Http\Controllers\DoctorScheduleController::class, 'edit'])->name('schedules.edit');
+    Route::put('doctors/{doctor}/schedule', [App\Http\Controllers\DoctorScheduleController::class, 'update'])->name('schedules.update');
 });
 
 Route::middleware(['auth', 'role:Admin,Receptionist'])->group(function(){

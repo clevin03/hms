@@ -11,7 +11,7 @@
                 <td>{{ $doc->user->name }}</td>
                 <td>{{ $doc->department->name }}</td>
                 <td>{{ $doc->specialization }}</td>
-                <td><a href="{{ route('doctors.edit', $doc) }}">Edit</a></td>
+                <td><a href="{{ route('doctors.edit', $doc) }}" class="btn btn-secondary btn-sm" role="button">Edit</a><a href="{{ route('schedules.edit', $doc) }}" class="ms-2 btn btn-secondary btn-sm" role="button">Schedule</a></td>
             </tr>
         @endforeach
         </tbody>

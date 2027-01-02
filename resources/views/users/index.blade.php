@@ -13,7 +13,7 @@
                 <td>{{ $u->name }}</td>
                 <td>{{ $u->username }}</td>
                 <td>{{ $u->role->name }}</td>
-                <td><a href="{{ route('users.edit', $u) }}">Edit</a></td>
+                <td><a href="{{ route('users.edit', $u) }}" class="btn btn-secondary btn-sm" role="button">Edit</a></td>
             </tr>
         @endforeach
         </tbody>

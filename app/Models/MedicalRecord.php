@@ -11,5 +11,6 @@ class MedicalRecord extends Model
     protected $fillable = ['patient_id', 'doctor_id', 'diagnosis', 'treatment'];
 
     public function doctor(){return $this->belongsTo(Doctor::class);}
-    public function prescription(){return $this->hasMany(Prescription::class);}
+    public function prescriptions(){return $this->hasMany(Prescription::class);}
+    public function prescription(){return $this->prescriptions();}
 }

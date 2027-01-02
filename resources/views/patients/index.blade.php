@@ -20,7 +20,7 @@
                 <td>{{ $p->dob->age }}</td>
                 <td>{{ $p->gender }}</td>
                 <td>{{ $p->phone }}</td>
-                <td><a href="{{ route('patients.edit', $p) }}">Edit</a></td>
+                <td><a href="{{ route('patients.edit', $p) }}" class="btn btn-secondary btn-sm" role="button">Edit</a></td>
             </tr>
         @empty
             <tr><td colspan="5">No patients found.</td></tr>

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\{Appointment, Doctor,Patient};
 use Illuminate\Support\Facades\App;
 use Illuminate\Validation\Rule;
+use App\Models\Department;
 
 class AppointmentController extends Controller
 {
@@ -30,6 +31,7 @@ class AppointmentController extends Controller
         return view('appointments.form', [
             'appointment' => $appointment,
             'patients' => Patient::orderBy('name')->get(),
+            'departments' => Department::orderBy('name')->get(),
             'doctors' => Doctor::with('user')->get(),
         ]);
     }
@@ -67,11 +69,24 @@ class AppointmentController extends Controller
         return $request->validate([
             'patient_id' => 'required|exists:patients,id',
             'doctor_id' => 'required|exists:doctors,id',
-            'scheduled_at' => ['required', 'date', 'after:now',
+            'scheduled_at' => ['bail','required', 'date', 'after:now',
                 Rule::unique('appointments')
                     ->where('doctor_id', $request->doctor_id)
                     ->whereNot('status', 'Cancelled')
                     ->ignore($appointment->id)],
+                function($attribute, $value, $fail) use($request){
+                    $at = strtotime($value);
+                    $slot = Doctor::find($request->doctor_id)?->schedules()->where('day', date('D', $at))->first();
+                    $time = date('H:i', $at);
+
+                    if(!$slot || $time < substr($slot->start_time, 0, 5) || $time >= substr($slot->end_time, 0, 5))
+                    {
+                        $fail('The doctor is not available at that day or time.');
+                    }elseif(!in_array(date('i', $at), ['00', '30']))
+                    {
+                        $fail('Choose a time on the hour or half hour.');
+                    }
+                }
         ]);
     }
 }
